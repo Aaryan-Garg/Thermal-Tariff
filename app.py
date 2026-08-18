@@ -21,7 +21,7 @@ class ThermalTariffCalculator:
         # 3. Financial Rates
         self.roe_base = roe_base
         self.debt_rate = debt_rate
-        self.wc_interest_rate = wc_interest_rate / 100.0  # Direct user input
+        self.wc_interest_rate = wc_interest_rate / 100.0
         self.om_norm = om_norm 
         
         # 4. Operational Metrics (Primary & Secondary Fuel)
@@ -31,7 +31,9 @@ class ThermalTariffCalculator:
         
         self.sfc = 0.50                               # Normative SFC: 0.50 ml/kWh for coal
         self.sec_fuel_gcv = 10.0                      # Approx 10 kCal/ml for secondary fuel (CVSF)
-        self.sec_fuel_price = sec_fuel_price_kl / 1000.0 # Converted from Rs/kL to Rs/ml (LPSFi)
+        
+        # FIXED UNIT CONVERSION: Rs/kL to Rs/ml (1 kL = 1,000,000 ml)
+        self.sec_fuel_price = sec_fuel_price_kl / 1000000.0 
         
         self.aux_cons = aux_cons
 
@@ -140,7 +142,7 @@ st.sidebar.subheader("4. Fuel & Operational Metrics")
 shr = st.sidebar.number_input("Station Heat Rate (kCal/kWh)", min_value=1800.0, max_value=3000.0, value=2375.0, step=5.0)
 primary_fuel_price = st.sidebar.number_input("Landed Primary Coal Price (Rs/kg)", min_value=1.0, max_value=10.0, value=3.5, step=0.1)
 primary_fuel_gcv = st.sidebar.number_input("Primary Coal GCV (kCal/kg)", min_value=3000.0, max_value=6000.0, value=4000.0, step=50.0)
-sec_fuel_price_kl = st.sidebar.number_input("Secondary Fuel Oil Price (Rs/kL)", min_value=10000.0, max_value=100000.0, value=50000.0, step=1000.0)
+sec_fuel_price_kl = st.sidebar.number_input("Secondary Fuel Oil Price (Rs/kL)", min_value=10000.0, max_value=150000.0, value=50000.0, step=1000.0)
 aux_cons = st.sidebar.slider("Auxiliary Consumption (%)", 2.0, 15.0, 5.25, 0.25)
 
 # --- RUN CALCULATIONS ---
@@ -199,7 +201,7 @@ with col2:
     st.caption(f"Calculated using Net SHR of {model.heat_from_coal:.1f} kCal/kWh and Fuel Cost of Rs {(model.primary_fuel_price/model.primary_fuel_gcv):.4f}/kCal")
     
     st.write(f"**2. Secondary Fuel Oil Cost per Unit:** Rs {model.cost_of_sec_fuel_per_unit:.3f} / kWh")
-    st.caption(f"Calculated using SFC of {model.sfc} ml/kWh and SFO Price of Rs {model.sec_fuel_price:.2f}/ml")
+    st.caption(f"Calculated using SFC of {model.sfc} ml/kWh and SFO Price of Rs {model.sec_fuel_price:.4f}/ml")
     
     st.write(f"**3. Gross Energy Cost:** Rs {model.gross_energy_cost_kwh:.3f} / kWh")
     st.info(f"**Final ECR (Adjusted for {model.aux_cons}% Aux Consumption):** Rs {model.ecr_kwh:.3f} / kWh")
